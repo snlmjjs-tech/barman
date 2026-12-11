@@ -31,17 +31,10 @@ h1,h2,p{margin:0}
 .btn.peligro:hover{background:rgba(255,69,58,.12);filter:none}
 .btn:disabled{opacity:.4;pointer-events:none}
 
-/* Barra (escáner) */
-#v-barra{display:flex;flex-direction:column;height:100dvh;min-height:0;background:var(--obsidian)}
 .top{display:flex;justify-content:space-between;align-items:center;padding:calc(10px + env(safe-area-inset-top)) 20px 10px;background:rgba(14,14,14,.8);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);box-shadow:0 1px 0 #282828}
 .top h1{font-size:19px;font-weight:600;letter-spacing:.228px;line-height:1.21}
 .cnt{color:var(--ash);font-size:12px;letter-spacing:-.12px}
 .cnt span{color:var(--porcelain);font-weight:600;font-size:19px;letter-spacing:.228px;margin-right:2px}
-.visor{position:relative;flex:1;min-height:0;background:#000;overflow:hidden}
-.visor video{width:100%;height:100%;object-fit:cover}
-.marco{position:absolute;left:50%;top:50%;width:64%;aspect-ratio:1;max-width:340px;transform:translate(-50%,-50%);border:2px solid rgba(245,245,247,.9);border-radius:var(--r);box-shadow:0 0 0 100vmax rgba(0,0,0,.55);pointer-events:none}
-#diag{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis;padding:7px 14px;border-radius:980px;background:rgba(66,66,69,.72);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);font-size:12px;letter-spacing:-.12px;color:rgba(255,255,255,.85);pointer-events:none}
-#cam-error{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:32px;line-height:1.47;font-size:17px;color:var(--ash);background:var(--obsidian)}
 .pie{padding:16px 20px calc(16px + env(safe-area-inset-bottom));background:var(--graphite);box-shadow:0 -1px 0 #282828;display:grid;gap:14px}
 .sw{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;color:var(--ash);cursor:pointer}
 /* interruptor tipo iOS */
@@ -50,7 +43,7 @@ h1,h2,p{margin:0}
 .sw input:checked{background:var(--ok)}
 .sw input:checked::after{transform:translateX(20px)}
 
-/* Barra: búsqueda por nombre */
+/* Barra */
 #v-buscar{display:flex;flex-direction:column;height:100dvh;min-height:0;background:var(--obsidian)}
 .bq{padding:14px 16px 6px}
 #bres{flex:1;min-height:0;overflow-y:auto;padding:6px 16px 16px;display:grid;gap:8px;align-content:start}
@@ -84,12 +77,6 @@ input[type=text],input[type=password],input[type=search],input[type=number]{widt
 input::placeholder{color:var(--ash)}
 input[type=text]:focus,input[type=password]:focus,input[type=search]:focus,input[type=number]:focus{outline:1px solid var(--blue);outline-offset:1px;border-color:var(--blue)}
 
-/* Invitado */
-#v-inv{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:28px;text-align:center;background:var(--obsidian)}
-#inv-qr{background:#fff;padding:20px;border-radius:var(--r);line-height:0}
-#inv-qr img,#inv-qr canvas{max-width:100%;height:auto}
-#inv-n{font-size:40px;font-weight:600;letter-spacing:-.12px;line-height:1.1}
-#inv-s{color:var(--ash);font-size:17px;letter-spacing:-.374px;max-width:30ch}
 
 /* Admin */
 #v-admin{max-width:860px;margin:0 auto;padding:calc(24px + env(safe-area-inset-top)) 16px 80px;display:grid;gap:24px}
@@ -113,18 +100,9 @@ input[type=text]:focus,input[type=password]:focus,input[type=search]:focus,input
 .fila .ctl button{width:36px;height:36px;border:0;border-radius:50%;background:var(--steel);color:var(--porcelain);font-size:18px;line-height:1;font-weight:500;padding:0}
 .fila .ctl button:hover{background:#444448}
 #a-msg{color:var(--warn);min-height:1.2em;font-size:14px}
-#hoja{display:grid;grid-template-columns:repeat(4,1fr);gap:0}
-.tarjeta{background:#fff;color:#111;padding:10px 6px;text-align:center;border:1px dashed #999;break-inside:avoid;line-height:1.1}
-.tarjeta div{display:flex;justify-content:center;line-height:0}
-.tarjeta p{font-size:12px;color:#111;margin-top:6px;font-weight:600}
-@media print{
-  html,body{background:#fff}
-  .no-print{display:none!important}
-  #v-admin{max-width:none;padding:0;display:block}
-  #hoja{grid-template-columns:repeat(4,1fr)}
-}
 @media (prefers-reduced-motion:no-preference){.res{animation:pop .18s ease-out}}
 @keyframes pop{from{opacity:0;transform:scale(.98)}to{opacity:1;transform:none}}
+
 </style>
 </head>
 <body>
@@ -132,102 +110,55 @@ input[type=text]:focus,input[type=password]:focus,input[type=search]:focus,input
 <!-- Falta configuración -->
 <section class="view" id="v-setup" hidden style="padding:32px;max-width:520px;margin:0 auto">
   <h1 style="font-size:24px;margin-bottom:12px">Falta conectar Firebase</h1>
-  <p style="color:var(--mut);line-height:1.5">Abre este archivo y pega la configuración de tu proyecto Firebase en el bloque <b>CONFIG</b> que está al inicio del script (apiKey y databaseURL son obligatorios).</p>
+  <p style="color:var(--ash);line-height:1.5">Abre este archivo y pega la configuración de tu proyecto Firebase en el bloque <b>CONFIG</b> que está al inicio del script (apiKey y databaseURL son obligatorios).</p>
 </section>
 
-<!-- Barra: búsqueda por nombre -->
+<!-- Barra: buscar invitado -->
 <section class="view" id="v-buscar" hidden>
-  <header class="top">
-    <h1>Barra</h1>
-    <div class="cnt"><span id="cnt2">0</span> entregados</div>
-  </header>
-  <div class="bq"><input type="search" id="q" placeholder="Apellido, nombre o número" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
-  <div id="bres"></div>
-  <footer class="pie">
-    <label class="sw"><input type="checkbox" id="solo2"> Solo consultar (no descuenta)</label>
-    <a class="enlace" href="#escaner">Escanear QR con la cámara</a>
-  </footer>
-</section>
-
-<!-- Barra: escáner -->
-<section class="view" id="v-barra" hidden>
   <header class="top">
     <h1>Barra</h1>
     <div class="cnt"><span id="cnt">0</span> entregados</div>
   </header>
-  <div class="visor">
-    <video id="video" playsinline muted></video>
-    <div class="marco"></div>
-    <p id="diag">Iniciando cámara…</p>
-    <p id="cam-error" hidden>No se pudo abrir la cámara. Permite el acceso a la cámara en el navegador y recarga la página.</p>
-  </div>
+  <div class="bq"><input type="search" id="q" placeholder="Apellido, nombre o número" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+  <div id="bres"></div>
   <footer class="pie">
     <label class="sw"><input type="checkbox" id="solo"> Solo consultar (no descuenta)</label>
-    <button class="btn sec" id="btn-manual">Ingresar número a mano</button>
-    <a class="enlace" href="#">Buscar por nombre</a>
   </footer>
-</section>
-
-<!-- Invitado: muestra su QR -->
-<section class="view" id="v-inv" hidden>
-  <div id="inv-qr"></div>
-  <p id="inv-n"></p>
-  <p id="inv-s">Muestra este código en la barra</p>
 </section>
 
 <!-- Admin -->
 <section class="view" id="v-admin" hidden>
-  <header class="hero no-print">
+  <header class="hero">
     <p class="eyebrow">Barman</p>
     <h1>Control<br><span>de tragos.</span></h1>
   </header>
-  <div class="card no-print">
+
+  <div class="card">
     <h2>Resumen</h2>
     <div class="stats">
       <div class="stat"><b id="r-ent">0</b><span>tragos entregados</span></div>
       <div class="stat"><b id="r-res">0</b><span>tragos disponibles</span></div>
-      <div class="stat"><b id="r-tot">0</b><span>QR registrados</span></div>
-      <div class="stat"><b id="r-nom">0</b><span>invitados que ya llegaron</span></div>
+      <div class="stat"><b id="r-tot">0</b><span>invitados</span></div>
+      <div class="stat"><b id="r-nom">0</b><span>invitados que ya tomaron</span></div>
     </div>
   </div>
 
-  <div class="card no-print">
-    <h2>Crear y preparar los QR</h2>
-    <p id="a-info"></p>
-    <input type="password" id="clave" placeholder="Clave maestra" autocomplete="off">
+  <div class="card">
+    <h2>Lista de invitados</h2>
+    <p>Cada invitado tiene <b id="a-tragos">5</b> tragos. Cargar la lista reemplaza todo lo que haya y deja a todos con sus tragos completos.</p>
     <div class="row">
-      <button class="btn" id="btn-crear">Crear registros</button>
-      <button class="btn sec" id="btn-hoja">Generar hoja de QR</button>
-      <button class="btn sec" id="btn-csv">Descargar enlaces (CSV)</button>
-      <button class="btn peligro" id="btn-limpiar">Borrar sobrantes</button>
-      <button class="btn sec" id="btn-print" hidden>Imprimir</button>
+      <button class="btn" id="btn-import">Cargar lista (CSV)</button>
+      <input type="file" id="file-import" accept=".csv,.txt,text/csv,text/plain" hidden>
+      <button class="btn peligro" id="btn-reset">Reiniciar tragos</button>
     </div>
     <p id="a-msg"></p>
   </div>
 
-  <div class="card no-print">
-    <h2>Tragos y reinicio</h2>
-    <p>Tragos por persona (se aplica al crear registros y al reiniciar).</p>
-    <div class="row">
-      <input type="number" id="cfg-tragos" min="1" max="50" inputmode="numeric" style="max-width:110px">
-      <button class="btn sec" id="btn-cfg">Guardar</button>
-      <button class="btn peligro" id="btn-reset">Reiniciar todo</button>
-    </div>
-    <p>Reiniciar deja a todos con los tragos indicados y conserva los nombres. Úsalo después de las pruebas.</p>
-  </div>
-
-  <div class="card no-print">
+  <div class="card">
     <h2>Invitados</h2>
-    <div class="row">
-      <button class="btn sec" id="btn-import">Importar lista (CSV)</button>
-      <input type="file" id="file-import" accept=".csv,.txt,text/csv,text/plain" hidden>
-    </div>
-    <p>Archivo con columnas número y nombre (separadas por ; o tabulador). Asigna cada nombre al QR con ese número.</p>
     <input type="search" id="buscar" placeholder="Buscar por nombre o por número" autocomplete="off">
     <div id="lista"></div>
   </div>
-
-  <div id="hoja"></div>
 </section>
 
 <!-- Resultado -->
@@ -243,7 +174,6 @@ input[type=text]:focus,input[type=password]:focus,input[type=search]:focus,input
   <div class="box">
     <h2 id="dlg-t"></h2>
     <p id="dlg-p"></p>
-    <input type="text" id="dlg-in" placeholder="Nombre del invitado" maxlength="40" autocomplete="off">
     <div class="acc">
       <button class="btn sec" id="dlg-no"></button>
       <button class="btn" id="dlg-ok"></button>
@@ -253,9 +183,6 @@ input[type=text]:focus,input[type=password]:focus,input[type=search]:focus,input
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="zbar.js"></script>
-<script src="jsQR.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
 /* ===================== CONFIG ===================== */
 const CONFIG = {
@@ -265,59 +192,29 @@ const CONFIG = {
   projectId: "barman-82619",
   appId: "1:834734365095:web:660404db1f796c111c7e82"
 };
-let TRAGOS_POR_PERSONA = 5; // valor inicial; se cambia desde el panel de administrador
-const RUTA_CFG = "configuracion/tragos";
-const CANTIDAD_QR = 300;
-const SEGUNDOS_DOBLE_ESCANEO = 60;
+const TRAGOS = 5;                 // tragos por invitado
+const SEGUNDOS_REPETIDO = 60;     // aviso si se descuenta otra vez a la misma persona antes de este tiempo
 const RUTA = "tragos";
 /* ================================================== */
 
 const $ = s => document.querySelector(s);
 const show = id => document.querySelectorAll('.view').forEach(v => v.hidden = v.id !== id);
 const pad = n => String(n).padStart(3, '0');
-const enc = new TextEncoder();
-const hex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
-let db = null;
-
-/* ---- Criptografía: el QR lleva un token; la base guarda solo su hash ---- */
-async function sha256(s) { return hex(await crypto.subtle.digest('SHA-256', enc.encode(s))); }
-async function tokenDe(clave, i) {
-  const k = await crypto.subtle.importKey('raw', enc.encode(clave), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
-  return hex(await crypto.subtle.sign('HMAC', k, enc.encode('invitado-' + i))).slice(0, 24);
-}
-const TOKEN_OK = /^[0-9a-f]{24}$/;
-
-/* ---- Arranque ---- */
-function iniciarFirebase() {
-  if (!CONFIG.apiKey || !CONFIG.databaseURL) return false;
-  firebase.initializeApp(CONFIG);
-  db = firebase.database();
-  return true;
-}
-const params = new URLSearchParams(location.search);
-function seguirConfig(alCambiar) {
-  db.ref(RUTA_CFG).on('value', s => { const v = Number(s.val()); if (v >= 1) TRAGOS_POR_PERSONA = v; if (alCambiar) alCambiar(); });
-}
-window.addEventListener('hashchange', () => location.reload());
+const sinTildes = t => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const quedan = n => n === 1 ? 'Queda 1 trago' : `Quedan ${n} tragos`;
+let db = null, datos = {}, busy = false;
 
 /* ---- Diálogo y resultado ---- */
-function dialogo({ titulo, texto = '', pedirNombre = false, placeholder = 'Nombre del invitado', numerico = false, secreto = false, okTxt = 'Aceptar', noTxt = 'Cancelar' }) {
+function dialogo({ titulo, texto = '', okTxt = 'Aceptar', noTxt = 'Cancelar' }) {
   return new Promise(res => {
     $('#dlg-t').textContent = titulo;
     $('#dlg-p').textContent = texto;
     $('#dlg-p').hidden = !texto;
-    const inp = $('#dlg-in');
-    inp.hidden = !pedirNombre; inp.value = ''; inp.placeholder = placeholder; inp.inputMode = numerico ? 'numeric' : 'text'; inp.type = secreto ? 'password' : 'text';
     $('#dlg-ok').textContent = okTxt; $('#dlg-no').textContent = noTxt;
     $('#dlg').hidden = false;
-    if (pedirNombre) setTimeout(() => inp.focus(), 60);
-    const fin = v => { $('#dlg').hidden = true; $('#dlg-ok').onclick = null; $('#dlg-no').onclick = null; inp.onkeydown = null; res(v); };
-    $('#dlg-ok').onclick = () => {
-      if (pedirNombre) { const v = inp.value.trim(); if (!v) { inp.focus(); return; } fin(v); }
-      else fin(true);
-    };
-    $('#dlg-no').onclick = () => fin(null);
-    inp.onkeydown = e => { if (e.key === 'Enter') $('#dlg-ok').click(); };
+    const fin = v => { $('#dlg').hidden = true; $('#dlg-ok').onclick = null; $('#dlg-no').onclick = null; res(v); };
+    $('#dlg-ok').onclick = () => fin(true);
+    $('#dlg-no').onclick = () => fin(false);
   });
 }
 function resultado(tipo, titulo, sub, ms = 2400) {
@@ -335,169 +232,33 @@ function resultado(tipo, titulo, sub, ms = 2400) {
     r.onclick = cerrar;
   });
 }
-const quedan = n => n === 1 ? 'Queda 1 trago' : `Quedan ${n} tragos`;
+const entregadosTotal = () => Object.values(datos).reduce((s, x) => s + (TRAGOS - x.restantes), 0);
 
 /* ================= BARRA ================= */
-let busy = false, last = { t: '', at: 0 }, entregados = 0;
-
-async function vistaBarra() {
-  show('v-barra');
-  seguirConfig();
-  $('#btn-manual').onclick = manual;
-  const video = $('#video');
-  const canvas = document.createElement('canvas');
-  const ctx = canvas.getContext('2d', { willReadFrequently: true });
-  try {
-    const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
-    video.srcObject = stream;
-    try { await stream.getVideoTracks()[0].applyConstraints({ advanced: [{ focusMode: 'continuous' }] }); } catch (e) {}
-    await video.play();
-    $('#diag').textContent = 'Cámara lista. Apunta al QR.';
-  } catch (e) { $('#cam-error').hidden = false; return; }
-  // copia al lienzo solo la zona central (donde está el cuadro): menos pixeles, lectura más rápida
-  const recortar = () => {
-    const lado = Math.round(Math.min(video.videoWidth, video.videoHeight) * 0.85);
-    const sx = Math.round((video.videoWidth - lado) / 2), sy = Math.round((video.videoHeight - lado) / 2);
-    const w = Math.min(lado, 540);
-    canvas.width = w; canvas.height = w;
-    ctx.drawImage(video, sx, sy, lado, lado, 0, 0, w, w);
-    return { w, h: w };
-  };
-  const nativo = 'BarcodeDetector' in window ? new BarcodeDetector({ formats: ['qr_code'] }) : null;
-  const ciclo = async () => {
-    try {
-      if (!busy && video.readyState === 4 && video.videoWidth) {
-        let dato = null;
-        if (nativo) {
-          const r = await nativo.detect(video);
-          if (r.length) dato = r[0].rawValue;
-        } else if (typeof zbarWasm !== 'undefined') {
-          const { w, h } = recortar();
-          const r = await zbarWasm.scanImageData(ctx.getImageData(0, 0, w, h));
-          if (r.length) dato = r[0].decode();
-        } else {
-          // solo la zona central (donde está el cuadro): menos pixeles, lectura más rápida
-          const lado = Math.round(Math.min(video.videoWidth, video.videoHeight) * 0.85);
-          const sx = Math.round((video.videoWidth - lado) / 2), sy = Math.round((video.videoHeight - lado) / 2);
-          const w = Math.min(lado, 540);
-          canvas.width = w; canvas.height = w;
-          ctx.drawImage(video, sx, sy, lado, lado, 0, 0, w, w);
-          const q = jsQR(ctx.getImageData(0, 0, w, w).data, w, w, { inversionAttempts: 'dontInvert' });
-          if (q && q.data) dato = q.data;
-        }
-        if (dato) { $('#diag').textContent = 'QR leído, consultando…'; alEscanear(((dato.match(/[0-9a-f]{24}/) || [dato.trim()])[0])); }
-      }
-    } catch (e) { $('#diag').textContent = 'Error del lector: ' + e.message; }
-    requestAnimationFrame(ciclo);
-  };
-  ciclo();
-}
-
-async function alEscanear(data) {
-  if (data === last.t && Date.now() - last.at < 3000) return;
-  last = { t: data, at: Date.now() };
-  busy = true;
-  try { await procesar(data); }
-  catch (e) { await resultado('warn', 'Error de conexión', 'Revisa el internet e intenta otra vez.'); }
-  busy = false;
-  $('#diag').textContent = 'Cámara lista. Apunta al QR.';
-  last.at = Date.now();
-}
-
-async function procesar(token) {
-  if (!TOKEN_OK.test(token)) return resultado('warn', 'QR no válido', 'Este código no es de la fiesta.');
-  const ref = db.ref(RUTA + '/' + await sha256(token));
-  const d = (await Promise.race([ref.once('value'), new Promise((_, no) => setTimeout(() => no(new Error('tiempo')), 10000))])).val();
-  if (!d) return resultado('warn', 'QR no válido', 'Este código no está registrado. ¿Pulsaste "Crear registros" con la misma clave?');
-  return atender(ref, d);
-}
-
-async function manual() {
-  if (busy) return;
-  busy = true;
-  try {
-    const v = await dialogo({ titulo: 'Ingresar número', texto: 'Escribe el número que está bajo el QR (ej. 021).', pedirNombre: true, placeholder: 'Número', numerico: true, okTxt: 'Buscar', noTxt: 'Cancelar' });
-    if (!v) return;
-    const n = parseInt(v, 10);
-    if (!(n >= 1 && n <= CANTIDAD_QR)) return await resultado('warn', 'Número no válido', 'Debe estar entre 1 y ' + CANTIDAD_QR + '.');
-    const todo = (await Promise.race([db.ref(RUTA).once('value'), new Promise((_, no) => setTimeout(() => no(new Error('tiempo')), 10000))])).val() || {};
-    const h = Object.keys(todo).find(k => todo[k].n === n);
-    if (!h) return await resultado('warn', 'No registrado', 'N° ' + pad(n) + ' no existe. ¿Se crearon los registros?');
-    await atender(db.ref(RUTA + '/' + h), todo[h]);
-  } catch (e) { await resultado('warn', 'Error de conexión', 'Revisa el internet e intenta otra vez.'); }
-  finally { busy = false; last.at = Date.now(); }
-}
-
-async function atender(ref, d) {
-  const etiqueta = d.nombre || 'Invitado N° ' + pad(d.n);
-
-  if ($('#solo').checked || $('#solo2').checked) {
-    return d.restantes > 0
-      ? resultado('ok', etiqueta, quedan(d.restantes), 3000)
-      : resultado('no', etiqueta, 'No quedan tragos disponibles', 3000);
-  }
-  if (d.restantes <= 0) return resultado('no', etiqueta, 'No quedan tragos disponibles', 3000);
-
-  const hace = d.ultimo ? Math.round((Date.now() - d.ultimo) / 1000) : Infinity;
-  if (hace < SEGUNDOS_DOBLE_ESCANEO) {
-    const ok = await dialogo({
-      titulo: '¿Descontar otro trago?',
-      texto: `${etiqueta} fue escaneado hace ${hace} segundos. Si fue por error, cancela.`,
-      okTxt: 'Descontar', noTxt: 'Cancelar'
-    });
-    if (!ok) return;
-  }
-
-  let nombre = d.nombre || null;
-  if (!nombre) {
-    nombre = await dialogo({
-      titulo: 'Primer trago',
-      texto: 'Escribe el nombre del invitado.',
-      pedirNombre: true, okTxt: 'Guardar y descontar', noTxt: 'Cancelar'
-    });
-    if (!nombre) return;
-  }
-
-  const res = await ref.transaction(cur => {
-    if (cur === null) return cur;
-    if (cur.restantes <= 0) return;
-    cur.restantes -= 1;
-    cur.ultimo = Date.now();
-    if (!cur.nombre && nombre) cur.nombre = nombre;
-    return cur;
-  });
-  if (!res.committed) return resultado('no', nombre, 'No quedan tragos disponibles', 3000);
-
-  entregados++; $('#cnt').textContent = $('#cnt2').textContent = entregados;
-  const r = res.snapshot.val().restantes;
-  return resultado('ok', nombre, r > 0 ? quedan(r) : 'Era su último trago', r > 0 ? 2200 : 3000);
-}
-
-/* ================= BARRA: BUSCAR POR NOMBRE ================= */
-const sinTildes = t => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-function vistaBuscar() {
+function vistaBarra() {
   show('v-buscar');
-  seguirConfig();
   const q = $('#q'), box = $('#bres');
   const vacio = t => { const p = document.createElement('p'); p.className = 'vacio'; p.textContent = t; box.replaceChildren(p); };
   const pintar = () => {
+    $('#cnt').textContent = entregadosTotal();
     const txt = sinTildes(q.value).trim();
     if (!Object.keys(datos).length) return vacio('Cargando invitados…');
     if (!txt) return vacio('Escribe un apellido, un nombre o un número.');
     const partes = txt.split(/\s+/);
     const num = /^\d+$/.test(txt) ? parseInt(txt, 10) : 0;
-    const filas = Object.entries(datos).map(([h, x]) => ({ ...x, h }))
-      .filter(x => (num && x.n === num) || (x.nombre && partes.every(p => sinTildes(x.nombre).includes(p))))
-      .sort((a, b) => (a.nombre || '~').localeCompare(b.nombre || '~', 'es') || a.n - b.n).slice(0, 40);
+    const filas = Object.entries(datos).map(([id, x]) => ({ ...x, id }))
+      .filter(x => (num && x.n === num) || partes.every(p => sinTildes(x.nombre + ' ' + (x.est || '')).includes(p)))
+      .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')).slice(0, 40);
     if (!filas.length) return vacio('Sin resultados.');
     box.replaceChildren(...filas.map(x => {
       const b = document.createElement('button'); b.className = 'inv-row' + (x.restantes > 0 ? '' : ' agotado');
       const t = document.createElement('div');
-      const n = document.createElement('b'); n.textContent = x.nombre || 'Invitado N° ' + pad(x.n);
-      const s2 = document.createElement('small'); s2.textContent = `N° ${pad(x.n)} · ` + (x.restantes > 0 ? quedan(x.restantes) : 'Sin tragos');
-      t.append(n, s2);
+      const n = document.createElement('b'); n.textContent = x.nombre;
+      const s = document.createElement('small');
+      s.textContent = `N° ${pad(x.n)} · ` + (x.restantes > 0 ? quedan(x.restantes) : 'Sin tragos') + (x.est ? ' · ' + x.est : '');
+      t.append(n, s);
       const pts = document.createElement('div'); pts.className = 'puntos';
-      for (let i = 0; i < TRAGOS_POR_PERSONA; i++) { const d = document.createElement('i'); if (i < x.restantes) d.className = 'on'; pts.appendChild(d); }
+      for (let i = 0; i < TRAGOS; i++) { const d = document.createElement('i'); if (i < x.restantes) d.className = 'on'; pts.appendChild(d); }
       b.append(t, pts);
       b.onclick = () => elegir(x);
       return b;
@@ -507,13 +268,11 @@ function vistaBuscar() {
     if (busy) return;
     busy = true;
     try {
-      const ref = db.ref(RUTA + '/' + x.h);
-      const nombre = x.nombre || 'Invitado N° ' + pad(x.n);
-      if (!$('#solo2').checked && x.restantes > 0 && x.nombre) {
-        const ok = await dialogo({ titulo: nombre, texto: `${quedan(x.restantes)}. ¿Descontar un trago?`, okTxt: 'Descontar', noTxt: 'Cancelar' });
+      if (!$('#solo').checked && x.restantes > 0) {
+        const ok = await dialogo({ titulo: x.nombre, texto: `${quedan(x.restantes)}. ¿Descontar un trago?`, okTxt: 'Descontar', noTxt: 'Cancelar' });
         if (!ok) return;
       }
-      await atender(ref, x);
+      await descontar(x);
       q.value = ''; pintar(); q.focus();
     } catch (e) { await resultado('warn', 'Error de conexión', 'Revisa el internet e intenta otra vez.'); }
     finally { busy = false; }
@@ -523,191 +282,106 @@ function vistaBuscar() {
   pintar();
 }
 
-/* ================= INVITADO ================= */
-async function vistaInvitado(t) {
-  show('v-inv');
-  if (!TOKEN_OK.test(t)) { $('#inv-n').textContent = 'Enlace no válido'; $('#inv-s').textContent = ''; return; }
-  new QRCode($('#inv-qr'), { text: t, width: 260, height: 260, correctLevel: QRCode.CorrectLevel.M });
-  db.ref(RUTA + '/' + await sha256(t)).on('value', s => {
-    const d = s.val();
-    if (!d) { $('#inv-n').textContent = 'Código no registrado'; return; }
-    $('#inv-n').textContent = d.nombre || 'Invitado N° ' + pad(d.n);
-    $('#inv-s').textContent = d.restantes > 0 ? quedan(d.restantes) + ' · muestra este código en la barra' : 'Ya no quedan tragos';
+async function descontar(x) {
+  if ($('#solo').checked) {
+    return x.restantes > 0
+      ? resultado('ok', x.nombre, quedan(x.restantes), 3000)
+      : resultado('no', x.nombre, 'No quedan tragos disponibles', 3000);
+  }
+  if (x.restantes <= 0) return resultado('no', x.nombre, 'No quedan tragos disponibles', 3000);
+
+  const hace = x.ultimo ? Math.round((Date.now() - x.ultimo) / 1000) : Infinity;
+  if (hace < SEGUNDOS_REPETIDO) {
+    const ok = await dialogo({
+      titulo: '¿Descontar otro trago?',
+      texto: `${x.nombre} recibió un trago hace ${hace} segundos. Si fue por error, cancela.`,
+      okTxt: 'Descontar', noTxt: 'Cancelar'
+    });
+    if (!ok) return;
+  }
+  const res = await db.ref(RUTA + '/' + x.id).transaction(cur => {
+    if (cur === null) return cur;
+    if (cur.restantes <= 0) return;
+    cur.restantes -= 1;
+    cur.ultimo = Date.now();
+    return cur;
   });
+  if (!res.committed) return resultado('no', x.nombre, 'No quedan tragos disponibles', 3000);
+  const r = res.snapshot.val().restantes;
+  return resultado('ok', x.nombre, r > 0 ? quedan(r) : 'Era su último trago', r > 0 ? 2200 : 3000);
 }
 
 /* ================= ADMIN ================= */
-let datos = {};
 const msg = t => $('#a-msg').textContent = t;
-function claveMaestra() {
-  const c = $('#clave').value;
-  if (c.length < 6) { msg('Escribe una clave maestra de al menos 6 caracteres.'); return null; }
-  return c;
-}
 function vistaAdmin() {
   show('v-admin');
-  $('#a-info').textContent = `${CANTIDAD_QR} QR. La clave maestra genera siempre los mismos QR: anótala y úsala igual cada vez.`;
-  $('#btn-cfg').onclick = guardarCfg;
-  $('#btn-reset').onclick = reiniciar;
-  seguirConfig(() => { if (document.activeElement !== $('#cfg-tragos')) $('#cfg-tragos').value = TRAGOS_POR_PERSONA; lista(); });
-  $('#btn-crear').onclick = crear;
-  $('#btn-hoja').onclick = hoja;
-  $('#btn-csv').onclick = csv;
-  $('#btn-limpiar').onclick = limpiar;
+  $('#a-tragos').textContent = TRAGOS;
   $('#btn-import').onclick = () => $('#file-import').click();
   $('#file-import').onchange = importar;
-  $('#btn-print').onclick = () => window.print();
+  $('#btn-reset').onclick = reiniciar;
   $('#buscar').oninput = lista;
   db.ref(RUTA).on('value', s => { datos = s.val() || {}; resumen(); lista(); });
 }
 
-async function crear() {
-  const clave = claveMaestra(); if (!clave) return;
-  $('#btn-crear').disabled = true; msg('Creando registros…');
-  try {
-    const existentes = (await db.ref(RUTA).once('value')).val() || {};
-    const nuevos = {}; let n = 0;
-    for (let i = 1; i <= CANTIDAD_QR; i++) {
-      const h = await sha256(await tokenDe(clave, i));
-      if (!existentes[h]) { nuevos[h] = { n: i, restantes: TRAGOS_POR_PERSONA }; n++; }
-    }
-    if (!n) msg('Ya existen los ' + CANTIDAD_QR + ' registros con esa clave.');
-    else { await db.ref(RUTA).update(nuevos); msg(`Listo: ${n} registros creados.`); }
-  } catch (e) { msg('No se pudo crear. Revisa las reglas de Firebase y el internet.'); }
-  $('#btn-crear').disabled = false;
-}
-
-// Asigna nombres a los QR según un archivo con columnas: número y nombre.
+// Archivo con columnas: número ; nombre ; establecimiento (separadas por ; tabulador o coma)
 async function importar() {
   const f = $('#file-import').files[0]; $('#file-import').value = '';
   if (!f) return;
-  const lista = new Map();
+  const nuevos = {};
   (await f.text()).replace(/^\uFEFF/, '').split(/\r?\n/).forEach(l => {
-    const c = l.split(/[;\t]/).length > 1 ? l.split(/[;\t]/) : l.split(',');
-    const n = /^\s*\d+\s*$/.test(c[0] || '') ? parseInt(c[0], 10) : 0;
-    const nombre = (c[1] || '').trim().replace(/^"|"$/g, '').slice(0, 40);
-    if (n && nombre) lista.set(n, nombre);
+    const c = /[;\t]/.test(l) ? l.split(/[;\t]/) : l.split(',');
+    if (!/^\s*\d+\s*$/.test(c[0] || '')) return;
+    const n = parseInt(c[0], 10), nombre = (c[1] || '').trim().replace(/^"|"$/g, '');
+    if (!n || !nombre) return;
+    const est = (c[2] || '').trim().replace(/^"|"$/g, '');
+    nuevos[pad(n)] = { n, nombre: nombre.slice(0, 60), restantes: TRAGOS, ...(est ? { est: est.slice(0, 60) } : {}) };
   });
-  if (!lista.size) { msg('No encontré filas con número y nombre en ese archivo.'); return; }
-  const hashDe = new Map(Object.entries(datos).map(([h, x]) => [x.n, h]));
-  const u = {}; let sinQR = 0;
-  lista.forEach((nombre, n) => { const h = hashDe.get(n); if (h) u[RUTA + '/' + h + '/nombre'] = nombre; else sinQR++; });
-  const k = Object.keys(u).length;
-  if (!k) { msg('Ningún número del archivo tiene registro. Primero pulsa "Crear registros".'); return; }
-  const ok = await dialogo({ titulo: '¿Asignar nombres?', texto: `Se asignarán ${k} nombres${sinQR ? ` (${sinQR} filas sin registro se omiten)` : ''}. Reemplaza los nombres que ya existan en esos números.`, okTxt: 'Continuar', noTxt: 'Cancelar' });
+  const k = Object.keys(nuevos).length;
+  if (!k) { msg('No encontré filas con número y nombre en ese archivo.'); return; }
+  const ok = await dialogo({ titulo: '¿Cargar la lista?', texto: `Se cargarán ${k} invitados con ${TRAGOS} tragos cada uno. Esto reemplaza todo lo que haya ahora.`, okTxt: 'Cargar', noTxt: 'Cancelar' });
   if (!ok) { msg(''); return; }
-  if (await escribirAdmin(u)) msg(`Listo: ${k} nombres asignados.`);
-}
-
-// Borra los registros que no pertenecen a esta clave maestra (por ejemplo, de pruebas anteriores).
-async function limpiar() {
-  const clave = claveMaestra(); if (!clave) return;
-  msg('Revisando…');
-  const validos = new Set();
-  for (let i = 1; i <= CANTIDAD_QR; i++) validos.add(await sha256(await tokenDe(clave, i)));
-  const hashes = Object.keys(datos);
-  const quedan = hashes.filter(h => validos.has(h)).length;
-  const sobran = hashes.filter(h => !validos.has(h));
-  if (!quedan) { msg('Esa clave no coincide con ningún registro. No se borró nada.'); return; }
-  if (!sobran.length) { msg(`No hay sobrantes: los ${quedan} registros son de esta clave.`); return; }
-  const ok = await dialogo({ titulo: '¿Borrar sobrantes?', texto: `Se conservan ${quedan} registros de esta clave y se borran ${sobran.length} que no le corresponden. No se puede deshacer.`, okTxt: 'Continuar', noTxt: 'Cancelar' });
-  if (!ok) { msg(''); return; }
-  const u = {};
-  sobran.forEach(h => { u[RUTA + '/' + h] = null; });
-  if (await escribirAdmin(u)) msg(`Listo: ${sobran.length} registros borrados. Quedan ${quedan}.`);
-}
-
-async function hoja() {
-  const clave = claveMaestra(); if (!clave) return;
-  const g = $('#hoja'); g.innerHTML = ''; msg('Generando QR…');
-  for (let i = 1; i <= CANTIDAD_QR; i++) {
-    const c = document.createElement('div'); c.className = 'tarjeta';
-    const q = document.createElement('div'); c.appendChild(q);
-    new QRCode(q, { text: await tokenDe(clave, i), width: 112, height: 112, correctLevel: QRCode.CorrectLevel.M });
-    const p = document.createElement('p'); p.textContent = 'N° ' + pad(i);
-    c.appendChild(p); g.appendChild(c);
-    if (i % 25 === 0) await new Promise(r => setTimeout(r));
-  }
-  msg('Hoja lista abajo. Con Imprimir puedes elegir "Guardar como PDF".');
-  $('#btn-print').hidden = false;
-}
-
-async function csv() {
-  const clave = claveMaestra(); if (!clave) return;
-  const base = location.origin + location.pathname;
-  let t = 'numero,enlace\n';
-  for (let i = 1; i <= CANTIDAD_QR; i++) t += `${i},${base}?t=${await tokenDe(clave, i)}\n`;
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([t], { type: 'text/csv' }));
-  a.download = 'enlaces-qr.csv';
-  document.body.appendChild(a); a.click(); a.remove();
-  msg('Descargado. Cada enlace muestra el QR de un invitado, útil para enviarlo por WhatsApp.');
-}
-
-/* Acciones de administrador: Firebase las acepta solo si van con la huella del código de reinicio
-   (la huella correcta vive únicamente en las reglas de Firebase, no en esta página). */
-async function pedirCodigo() {
-  const cod = await dialogo({ titulo: 'Código de administrador', texto: 'Escribe el código para continuar.', pedirNombre: true, placeholder: 'Código', secreto: true, okTxt: 'Continuar', noTxt: 'Cancelar' });
-  if (!cod) return null;
-  return await sha256(cod.toLowerCase().replace(/\s+/g, ''));
-}
-async function escribirAdmin(cambios) {
-  const h = await pedirCodigo(); if (!h) return false;
-  try {
-    await db.ref('reinicio').remove();
-    await db.ref().update({ ...cambios, reinicio: h });
-    return true;
-  } catch (e) {
-    msg(e && e.code === 'PERMISSION_DENIED' ? 'Código incorrecto. No se cambió nada.' : 'No se pudo guardar. Revisa el internet.');
-    return false;
-  } finally { db.ref('reinicio').remove().catch(() => {}); }
-}
-
-async function guardarCfg() {
-  const v = parseInt($('#cfg-tragos').value, 10);
-  if (!(v >= 1 && v <= 50)) { msg('Escribe un número de tragos entre 1 y 50.'); return; }
-  if (await escribirAdmin({ [RUTA_CFG]: v })) { TRAGOS_POR_PERSONA = v; msg(`Guardado: ${v} tragos por persona. Pulsa "Reiniciar todo" para aplicarlo a los QR ya creados.`); }
+  try { await db.ref(RUTA).set(nuevos); msg(`Listo: ${k} invitados cargados.`); }
+  catch (e) { msg('No se pudo cargar. Revisa las reglas de Firebase y el internet.'); }
 }
 
 async function reiniciar() {
-  const n = Object.keys(datos).length;
-  if (!n) { msg('No hay registros para reiniciar.'); return; }
-  const ok = await dialogo({ titulo: '¿Reiniciar todo?', texto: `Los ${n} invitados quedarán con ${TRAGOS_POR_PERSONA} tragos. Los nombres se conservan. No se puede deshacer.`, okTxt: 'Continuar', noTxt: 'Cancelar' });
+  const ids = Object.keys(datos);
+  if (!ids.length) { msg('Primero carga la lista de invitados.'); return; }
+  const ok = await dialogo({ titulo: '¿Reiniciar tragos?', texto: `Los ${ids.length} invitados vuelven a tener ${TRAGOS} tragos. No se puede deshacer.`, okTxt: 'Reiniciar', noTxt: 'Cancelar' });
   if (!ok) return;
   const u = {};
-  Object.keys(datos).forEach(h => { u[RUTA + '/' + h + '/restantes'] = TRAGOS_POR_PERSONA; u[RUTA + '/' + h + '/ultimo'] = null; });
-  if (await escribirAdmin(u)) msg(`Listo: ${n} invitados reiniciados con ${TRAGOS_POR_PERSONA} tragos.`);
+  ids.forEach(id => { u[id + '/restantes'] = TRAGOS; u[id + '/ultimo'] = null; });
+  try { await db.ref(RUTA).update(u); msg(`Listo: ${ids.length} invitados con ${TRAGOS} tragos.`); }
+  catch (e) { msg('No se pudo reiniciar. Revisa las reglas de Firebase y el internet.'); }
 }
 
 function resumen() {
   const v = Object.values(datos);
-  $('#r-tot').textContent = v.length;
-  $('#r-nom').textContent = v.filter(x => x.nombre).length;
-  $('#r-ent').textContent = v.reduce((s, x) => s + (TRAGOS_POR_PERSONA - x.restantes), 0);
+  $('#r-ent').textContent = entregadosTotal();
   $('#r-res').textContent = v.reduce((s, x) => s + x.restantes, 0);
+  $('#r-tot').textContent = v.length;
+  $('#r-nom').textContent = v.filter(x => x.restantes < TRAGOS).length;
 }
 function lista() {
-  const q = $('#buscar').value.trim().toLowerCase();
+  const q = sinTildes($('#buscar').value).trim();
   const box = $('#lista'); box.innerHTML = '';
-  const filas = Object.entries(datos).map(([h, x]) => ({ ...x, h }))
-    .filter(x => q ? ((x.nombre || '').toLowerCase().includes(q) || String(x.n) === q || pad(x.n) === q) : x.nombre)
+  const filas = Object.entries(datos).map(([id, x]) => ({ ...x, id }))
+    .filter(x => !q || String(x.n) === q || pad(x.n) === q || q.split(/\s+/).every(p => sinTildes(x.nombre).includes(p)))
     .sort((a, b) => a.n - b.n).slice(0, 100);
   if (!filas.length) {
     const p = document.createElement('p');
-    p.textContent = q ? 'Sin resultados.' : 'Aún no hay invitados registrados.';
+    p.textContent = Object.keys(datos).length ? 'Sin resultados.' : 'Aún no hay invitados. Carga la lista.';
     box.appendChild(p); return;
   }
   filas.forEach(x => {
     const f = document.createElement('div'); f.className = 'fila';
-    const a = document.createElement('span'); a.textContent = x.nombre || 'Sin nombre';
-    const s = document.createElement('small'); s.textContent = `N° ${pad(x.n)} · ${x.restantes} de ${TRAGOS_POR_PERSONA}`;
+    const a = document.createElement('span'); a.textContent = x.nombre;
+    const s = document.createElement('small'); s.textContent = `N° ${pad(x.n)} · ${x.restantes} de ${TRAGOS}`;
     const info = document.createElement('div'); info.append(a, document.createElement('br'), s);
     const ctl = document.createElement('div'); ctl.className = 'ctl';
-    [['−', -1], ['+', 1]].forEach(([t, dlt]) => {
+    [['−', -1], ['+', 1]].forEach(([t, d]) => {
       const b = document.createElement('button'); b.textContent = t;
-      b.onclick = () => dlt < 0
-        ? db.ref(RUTA + '/' + x.h + '/restantes').transaction(c => Math.max(0, (c || 0) + dlt))
-        : escribirAdmin({ [RUTA + '/' + x.h + '/restantes']: Math.min(50, x.restantes + 1) });
+      b.onclick = () => db.ref(RUTA + '/' + x.id + '/restantes').transaction(c => Math.min(TRAGOS, Math.max(0, (c || 0) + d)));
       ctl.appendChild(b);
     });
     f.append(info, ctl); box.appendChild(f);
@@ -715,11 +389,13 @@ function lista() {
 }
 
 /* ---- Inicio ---- */
-if (!iniciarFirebase()) show('v-setup');
-else if (params.get('t')) vistaInvitado(params.get('t'));
-else if (location.hash === '#admin') vistaAdmin();
-else if (location.hash === '#escaner') vistaBarra();
-else vistaBuscar();
+window.addEventListener('hashchange', () => location.reload());
+if (!CONFIG.apiKey || !CONFIG.databaseURL) show('v-setup');
+else {
+  firebase.initializeApp(CONFIG);
+  db = firebase.database();
+  if (location.hash === '#admin') vistaAdmin(); else vistaBarra();
+}
 </script>
 </body>
 </html>
