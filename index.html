@@ -116,7 +116,7 @@ input[type=text]:focus,input[type=password]:focus,input[type=search]:focus,input
   #v-admin{max-width:none;grid-template-columns:minmax(380px,520px) minmax(0,1fr);align-items:start;column-gap:24px;padding-left:32px;padding-right:32px}
   #v-admin > *{grid-column:1}
   #lista{max-height:calc(100dvh - 300px);min-height:240px;overflow-y:auto}
-  #v-admin > #hoja{grid-column:2;grid-row:1 / span 12;position:sticky;top:24px;max-height:calc(100dvh - 48px);overflow-y:auto}
+  #v-admin > #hoja{grid-column:2;grid-row:1 / span 4;position:sticky;top:24px;max-height:calc(100dvh - 48px);overflow-y:auto}
 }
 .tarjeta{background:#fff;color:#111;padding:10px 6px;text-align:center;border:1px dashed #999;break-inside:avoid;line-height:1.15;display:flex;flex-direction:column;align-items:center;gap:4px}
 .tarjeta svg{width:112px;height:112px;display:block}
@@ -200,21 +200,13 @@ input[type=text]:focus,input[type=password]:focus,input[type=search]:focus,input
   </div>
 
   <div class="card no-print">
-    <h2>QR de los invitados</h2>
-    <p>Cada QR abre la barra con el invitado listo para descontar, así que sirve con el escáner de esta página o con la cámara de cualquier celular. Va con el nombre y el número.</p>
-    <div class="row">
-      <button class="btn" id="btn-hoja">Generar hoja de QR</button>
-      <button class="btn sec" id="btn-print" hidden>Imprimir</button>
-    </div>
-    <p id="hoja-msg"></p>
-  </div>
-  <div id="hoja"></div>
-
-  <div class="card no-print">
     <h2>Invitados</h2>
     <input type="search" id="buscar" placeholder="Buscar por nombre o por número" autocomplete="off">
+    <p>Escribe un nombre o un número y aparece solo su QR. En pantalla ancha, sin buscar, se muestran todos.</p>
+    <div class="row"><button class="btn sec" id="btn-print">Imprimir los QR mostrados</button></div>
     <div id="lista"></div>
   </div>
+  <div id="hoja"></div>
 </section>
 
 <!-- Resultado -->
@@ -456,28 +448,29 @@ function vistaAdmin() {
   show('v-admin');
   $('#a-tragos').textContent = TRAGOS;
   $('#btn-reset').onclick = reiniciar;
-  $('#btn-hoja').onclick = hoja;
   $('#btn-print').onclick = () => window.print();
   $('#buscar').oninput = lista;
   db.ref(RUTA).on('value', s => { datos = s.val() || {}; resumen(); lista(); });
   asegurarLista().then(ok => { if (!ok) msg('No se pudo cargar la lista. Revisa las reglas de Firebase y el internet.'); });
 }
 
-function hoja() {
-  const g = $('#hoja'); g.replaceChildren();
-  const todos = Object.entries(datos).map(([id, x]) => ({ ...x, id })).sort((a, b) => a.n - b.n);
-  if (!todos.length) { $('#hoja-msg').textContent = 'Primero espera a que cargue la lista de invitados.'; return; }
-  todos.forEach(x => {
+const qrSvg = new Map();
+function svgDe(id) {
+  if (!qrSvg.has(id)) { const q = qrcode(0, 'M'); q.addData(enlaceDe(id)); q.make(); qrSvg.set(id, q.createSvgTag({ cellSize: 3, margin: 1, scalable: true })); }
+  return qrSvg.get(id);
+}
+// Hoja de QR: muestra solo los invitados que coinciden con la búsqueda (todos si no se busca, salvo en pantallas angostas)
+function pintarHoja(filas, buscando) {
+  const g = $('#hoja');
+  if (!filas.length || (!buscando && innerWidth < 1000)) { g.replaceChildren(); return; }
+  g.replaceChildren(...filas.slice(0, buscando ? 60 : 1000).map(x => {
     const c = document.createElement('div'); c.className = 'tarjeta';
-    const q = qrcode(0, 'M'); q.addData(enlaceDe(x.id)); q.make();
-    const sv = document.createElement('div'); sv.innerHTML = q.createSvgTag({ cellSize: 3, margin: 1, scalable: true });
+    const sv = document.createElement('div'); sv.innerHTML = svgDe(x.id);
     const nom = document.createElement('b'); nom.textContent = x.nombre;
     const num = document.createElement('small'); num.textContent = 'N° ' + pad(x.n);
-    c.append(sv.firstChild, nom, num); g.appendChild(c);
-  });
-  $('#btn-print').hidden = false;
-  $('#hoja-msg').textContent = `Hoja lista: ${todos.length} QR. Con Imprimir puedes elegir "Guardar como PDF".`;
-  if (innerWidth < 1000) g.scrollIntoView({ behavior: 'smooth' });
+    c.append(sv.firstChild, nom, num);
+    return c;
+  }));
 }
 
 async function reiniciar() {
@@ -501,12 +494,14 @@ function resumen() {
 function lista() {
   const q = sinTildes($('#buscar').value).trim();
   const box = $('#lista'); box.innerHTML = '';
-  const filas = Object.entries(datos).map(([id, x]) => ({ ...x, id }))
+  const coinciden = Object.entries(datos).map(([id, x]) => ({ ...x, id }))
     .filter(x => !q || String(x.n) === q || pad(x.n) === q || q.split(/\s+/).every(p => sinTildes(x.nombre).includes(p)))
-    .sort((a, b) => a.n - b.n).slice(0, 100);
+    .sort((a, b) => a.n - b.n);
+  pintarHoja(coinciden, !!q);
+  const filas = coinciden.slice(0, 100);
   if (!filas.length) {
     const p = document.createElement('p');
-    p.textContent = Object.keys(datos).length ? 'Sin resultados.' : 'Aún no hay invitados. Carga la lista.';
+    p.textContent = Object.keys(datos).length ? 'Sin resultados.' : 'Cargando invitados…';
     box.appendChild(p); return;
   }
   filas.forEach(x => {
