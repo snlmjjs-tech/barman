@@ -169,6 +169,7 @@ input[type=text]:focus,input[type=password]:focus,input[type=search]:focus,input
       <button class="btn" id="btn-crear">Crear registros</button>
       <button class="btn sec" id="btn-hoja">Generar hoja de QR</button>
       <button class="btn sec" id="btn-csv">Descargar enlaces (CSV)</button>
+      <button class="btn peligro" id="btn-limpiar">Borrar sobrantes</button>
       <button class="btn sec" id="btn-print" hidden>Imprimir</button>
     </div>
     <p id="a-msg"></p>
@@ -231,7 +232,7 @@ const CONFIG = {
 };
 let TRAGOS_POR_PERSONA = 5; // valor inicial; se cambia desde el panel de administrador
 const RUTA_CFG = "configuracion/tragos";
-const CANTIDAD_QR = 500;
+const CANTIDAD_QR = 300;
 const SEGUNDOS_DOBLE_ESCANEO = 60;
 const RUTA = "tragos";
 /* ================================================== */
@@ -467,6 +468,7 @@ function vistaAdmin() {
   $('#btn-crear').onclick = crear;
   $('#btn-hoja').onclick = hoja;
   $('#btn-csv').onclick = csv;
+  $('#btn-limpiar').onclick = limpiar;
   $('#btn-print').onclick = () => window.print();
   $('#buscar').oninput = lista;
   db.ref(RUTA).on('value', s => { datos = s.val() || {}; resumen(); lista(); });
@@ -486,6 +488,24 @@ async function crear() {
     else { await db.ref(RUTA).update(nuevos); msg(`Listo: ${n} registros creados.`); }
   } catch (e) { msg('No se pudo crear. Revisa las reglas de Firebase y el internet.'); }
   $('#btn-crear').disabled = false;
+}
+
+// Borra los registros que no pertenecen a esta clave maestra (por ejemplo, de pruebas anteriores).
+async function limpiar() {
+  const clave = claveMaestra(); if (!clave) return;
+  msg('Revisando…');
+  const validos = new Set();
+  for (let i = 1; i <= CANTIDAD_QR; i++) validos.add(await sha256(await tokenDe(clave, i)));
+  const hashes = Object.keys(datos);
+  const quedan = hashes.filter(h => validos.has(h)).length;
+  const sobran = hashes.filter(h => !validos.has(h));
+  if (!quedan) { msg('Esa clave no coincide con ningún registro. No se borró nada.'); return; }
+  if (!sobran.length) { msg(`No hay sobrantes: los ${quedan} registros son de esta clave.`); return; }
+  const ok = await dialogo({ titulo: '¿Borrar sobrantes?', texto: `Se conservan ${quedan} registros de esta clave y se borran ${sobran.length} que no le corresponden. No se puede deshacer.`, okTxt: 'Continuar', noTxt: 'Cancelar' });
+  if (!ok) { msg(''); return; }
+  const u = {};
+  sobran.forEach(h => { u[RUTA + '/' + h] = null; });
+  if (await escribirAdmin(u)) msg(`Listo: ${sobran.length} registros borrados. Quedan ${quedan}.`);
 }
 
 async function hoja() {
