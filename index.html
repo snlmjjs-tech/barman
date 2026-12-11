@@ -183,6 +183,7 @@ input[type=text]:focus,input[type=password]:focus,input[type=search]:focus,input
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="invitados.js"></script>
 <script>
 /* ===================== CONFIG ===================== */
 const CONFIG = {
@@ -234,6 +235,17 @@ function resultado(tipo, titulo, sub, ms = 2400) {
 }
 const entregadosTotal = () => Object.values(datos).reduce((s, x) => s + (TRAGOS - x.restantes), 0);
 
+/* La lista viene incluida en invitados.js: si la base no tiene al invitado N° 001, se carga completa. */
+async function asegurarLista() {
+  try {
+    if ((await db.ref(RUTA + '/' + pad(1)).once('value')).exists()) return true;
+    const todos = {};
+    INVITADOS.forEach(([n, nombre, est]) => { todos[pad(n)] = { n, nombre, restantes: TRAGOS, ...(est ? { est } : {}) }; });
+    await db.ref(RUTA).set(todos);
+    return true;
+  } catch (e) { return false; }
+}
+
 /* ================= BARRA ================= */
 function vistaBarra() {
   show('v-buscar');
@@ -280,6 +292,7 @@ function vistaBarra() {
   q.oninput = pintar;
   db.ref(RUTA).on('value', s => { datos = s.val() || {}; pintar(); });
   pintar();
+  asegurarLista().then(ok => { if (!ok && !Object.keys(datos).length) vacio('No se pudo cargar la lista. Revisa las reglas de Firebase y el internet.'); });
 }
 
 async function descontar(x) {
@@ -321,6 +334,7 @@ function vistaAdmin() {
   $('#btn-reset').onclick = reiniciar;
   $('#buscar').oninput = lista;
   db.ref(RUTA).on('value', s => { datos = s.val() || {}; resumen(); lista(); });
+  asegurarLista().then(ok => { if (!ok) msg('No se pudo cargar la lista. Revisa las reglas de Firebase y el internet.'); });
 }
 
 // Archivo con columnas: número ; nombre ; establecimiento (separadas por ; tabulador o coma)
