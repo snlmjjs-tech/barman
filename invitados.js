@@ -239,5 +239,7 @@ const INVITADOS = [
   [237, "Jose Abelardo Miño", "DJ"],
   [238, "Francisco Orellana", "AUDIOVISUAL"],
   [239, "Claudia Cecilia Gemita Torres Romero", "Invitada Especial"],
-  [240, "Juan Carlos Lobos Figueroa", "Invitado Especial"]
+  [240, "Juan Carlos Lobos Figueroa", "Invitado Especial"],
+  [241, "Carla Leiva", ""],
+  [242, "Erika Becerra", ""]
 ];

@@ -109,14 +109,14 @@ input[type=text]:focus,input[type=password]:focus,input[type=search]:focus,input
 .fila .ctl button:hover{background:#444448}
 #a-msg{color:var(--warn);min-height:1.2em;font-size:14px}
 /* Hoja de QR */
-#hoja{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:0;background:#fff;border-radius:var(--r);overflow:hidden}
+#hoja{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:0;align-content:start}
 #hoja:empty{display:none}
 /* Pantallas anchas: lista a la izquierda, QR a la derecha (fijos, con su propio desplazamiento) */
 @media(min-width:1000px){
   #v-admin{max-width:none;grid-template-columns:minmax(380px,520px) minmax(0,1fr);align-items:start;column-gap:24px;padding-left:32px;padding-right:32px}
   #v-admin > *{grid-column:1}
   #lista{max-height:calc(100dvh - 300px);min-height:240px;overflow-y:auto}
-  #v-admin > #hoja{grid-column:2;grid-row:1 / span 4;position:sticky;top:24px;max-height:calc(100dvh - 48px);overflow-y:auto}
+  #v-admin > #hoja{grid-column:2;grid-row:1 / span 5;position:sticky;top:24px;max-height:calc(100dvh - 48px);overflow-y:auto}
 }
 .tarjeta{background:#fff;color:#111;padding:10px 6px;text-align:center;border:1px dashed #999;break-inside:avoid;line-height:1.15;display:flex;flex-direction:column;align-items:center;gap:4px}
 .tarjeta svg{width:112px;height:112px;display:block}
@@ -197,6 +197,14 @@ input[type=text]:focus,input[type=password]:focus,input[type=search]:focus,input
       <button class="btn peligro" id="btn-reset">Reiniciar tragos</button>
     </div>
     <p id="a-msg"></p>
+  </div>
+
+  <div class="card no-print">
+    <h2>Agregar invitado</h2>
+    <input type="text" id="nuevo-nombre" placeholder="Nombre y apellido" maxlength="60" autocomplete="off">
+    <input type="text" id="nuevo-est" placeholder="Establecimiento (opcional)" maxlength="60" autocomplete="off">
+    <div class="row"><button class="btn" id="btn-agregar">Agregar con 5 tragos</button></div>
+    <p id="add-msg"></p>
   </div>
 
   <div class="card no-print">
@@ -290,10 +298,18 @@ const entregadosTotal = () => Object.values(datos).reduce((s, x) => s + (TRAGOS 
 /* La lista viene incluida en invitados.js: si la base no tiene al invitado N° 001, se carga completa. */
 async function asegurarLista() {
   try {
-    if ((await db.ref(RUTA + '/' + pad(1)).once('value')).exists()) return true;
-    const todos = {};
-    INVITADOS.forEach(([n, nombre, est]) => { todos[pad(n)] = { n, nombre, restantes: TRAGOS, ...(est ? { est } : {}) }; });
-    await db.ref(RUTA).set(todos);
+    const ref = db.ref(RUTA);
+    const actual = (await ref.once('value')).val() || {};
+    const nuevo = ([n, nombre, est]) => ({ n, nombre, restantes: TRAGOS, ...(est ? { est } : {}) });
+    if (!actual[pad(1)]) {   // base vacía o de pruebas: se carga la lista completa
+      const todos = {};
+      INVITADOS.forEach(i => { todos[pad(i[0])] = nuevo(i); });
+      await ref.set(todos);
+    } else {                 // base ya cargada: solo se agregan los que falten, sin tocar los demás
+      const faltan = {};
+      INVITADOS.forEach(i => { if (!actual[pad(i[0])]) faltan[pad(i[0])] = nuevo(i); });
+      if (Object.keys(faltan).length) await ref.update(faltan);
+    }
     return true;
   } catch (e) { return false; }
 }
@@ -449,6 +465,8 @@ function vistaAdmin() {
   $('#a-tragos').textContent = TRAGOS;
   $('#btn-reset').onclick = reiniciar;
   $('#btn-print').onclick = () => window.print();
+  $('#btn-agregar').onclick = agregar;
+  $('#nuevo-nombre').onkeydown = e => { if (e.key === 'Enter') agregar(); };
   $('#buscar').oninput = lista;
   db.ref(RUTA).on('value', s => { datos = s.val() || {}; resumen(); lista(); });
   asegurarLista().then(ok => { if (!ok) msg('No se pudo cargar la lista. Revisa las reglas de Firebase y el internet.'); });
@@ -471,6 +489,32 @@ function pintarHoja(filas, buscando) {
     c.append(sv.firstChild, nom, num);
     return c;
   }));
+}
+
+async function agregar() {
+  const m = t => $('#add-msg').textContent = t;
+  const nombre = $('#nuevo-nombre').value.trim().replace(/\s+/g, ' '), est = $('#nuevo-est').value.trim();
+  if (!nombre) { m('Escribe el nombre.'); return; }
+  if (Object.values(datos).some(x => sinTildes(x.nombre) === sinTildes(nombre))) {
+    const ok = await dialogo({ titulo: 'Ya existe', texto: `${nombre} ya está en la lista. ¿Agregarlo de todos modos?`, okTxt: 'Agregar', noTxt: 'Cancelar' });
+    if (!ok) return;
+  }
+  $('#btn-agregar').disabled = true;
+  try {
+    let n = Math.max(0, ...Object.values(datos).map(x => x.n)) + 1;
+    for (let intento = 0; intento < 5; intento++, n++) {
+      const reg = { n, nombre, restantes: TRAGOS, ...(est ? { est } : {}) };
+      const r = await db.ref(RUTA + '/' + pad(n)).transaction(c => c === null ? reg : undefined);
+      if (r.committed) {
+        m(`Agregado: N° ${pad(n)} ${nombre}, con ${TRAGOS} tragos.`);
+        $('#nuevo-nombre').value = ''; $('#nuevo-est').value = '';
+        $('#buscar').value = String(n); lista();
+        return;
+      }
+    }
+    m('No se pudo agregar. Intenta otra vez.');
+  } catch (e) { m('No se pudo agregar. Revisa las reglas de Firebase y el internet.'); }
+  finally { $('#btn-agregar').disabled = false; }
 }
 
 async function reiniciar() {
