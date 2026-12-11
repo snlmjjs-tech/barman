@@ -50,6 +50,21 @@ h1,h2,p{margin:0}
 .sw input:checked{background:var(--ok)}
 .sw input:checked::after{transform:translateX(20px)}
 
+/* Barra: búsqueda por nombre */
+#v-buscar{display:flex;flex-direction:column;height:100dvh;min-height:0;background:var(--obsidian)}
+.bq{padding:14px 16px 6px}
+#bres{flex:1;min-height:0;overflow-y:auto;padding:6px 16px 16px;display:grid;gap:8px;align-content:start}
+#bres .vacio{color:var(--ash);text-align:center;padding:40px 12px;font-size:17px;letter-spacing:-.374px;line-height:1.47}
+.inv-row{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;border:0;border-radius:var(--r);background:var(--carbon);padding:16px 20px;color:var(--porcelain)}
+.inv-row:active{background:var(--steel)}
+.inv-row b{display:block;font-size:17px;font-weight:600;letter-spacing:-.374px;line-height:1.25;overflow-wrap:anywhere}
+.inv-row small{display:block;margin-top:3px;font-size:12px;letter-spacing:-.12px;color:var(--ash)}
+.inv-row.agotado b{color:var(--ash)}
+.puntos{display:flex;gap:5px;flex:none;flex-wrap:wrap;justify-content:flex-end;max-width:96px}
+.puntos i{width:10px;height:10px;border-radius:50%;background:var(--steel)}
+.puntos i.on{background:var(--link)}
+.enlace{color:var(--link);font-size:14px;text-decoration:none;text-align:center;padding:2px}
+
 /* Resultado a pantalla completa */
 .res{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:32px;gap:14px;color:#000}
 .res.ok{background:var(--ok)}.res.no{background:var(--no);color:#fff}.res.warn{background:var(--warn)}
@@ -120,6 +135,20 @@ input[type=text]:focus,input[type=password]:focus,input[type=search]:focus,input
   <p style="color:var(--mut);line-height:1.5">Abre este archivo y pega la configuración de tu proyecto Firebase en el bloque <b>CONFIG</b> que está al inicio del script (apiKey y databaseURL son obligatorios).</p>
 </section>
 
+<!-- Barra: búsqueda por nombre -->
+<section class="view" id="v-buscar" hidden>
+  <header class="top">
+    <h1>Barra</h1>
+    <div class="cnt"><span id="cnt2">0</span> entregados</div>
+  </header>
+  <div class="bq"><input type="search" id="q" placeholder="Apellido, nombre o número" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+  <div id="bres"></div>
+  <footer class="pie">
+    <label class="sw"><input type="checkbox" id="solo2"> Solo consultar (no descuenta)</label>
+    <a class="enlace" href="#escaner">Escanear QR con la cámara</a>
+  </footer>
+</section>
+
 <!-- Barra: escáner -->
 <section class="view" id="v-barra" hidden>
   <header class="top">
@@ -135,6 +164,7 @@ input[type=text]:focus,input[type=password]:focus,input[type=search]:focus,input
   <footer class="pie">
     <label class="sw"><input type="checkbox" id="solo"> Solo consultar (no descuenta)</label>
     <button class="btn sec" id="btn-manual">Ingresar número a mano</button>
+    <a class="enlace" href="#">Buscar por nombre</a>
   </footer>
 </section>
 
@@ -401,7 +431,7 @@ async function manual() {
 async function atender(ref, d) {
   const etiqueta = d.nombre || 'Invitado N° ' + pad(d.n);
 
-  if ($('#solo').checked) {
+  if ($('#solo').checked || $('#solo2').checked) {
     return d.restantes > 0
       ? resultado('ok', etiqueta, quedan(d.restantes), 3000)
       : resultado('no', etiqueta, 'No quedan tragos disponibles', 3000);
@@ -438,9 +468,59 @@ async function atender(ref, d) {
   });
   if (!res.committed) return resultado('no', nombre, 'No quedan tragos disponibles', 3000);
 
-  entregados++; $('#cnt').textContent = entregados;
+  entregados++; $('#cnt').textContent = $('#cnt2').textContent = entregados;
   const r = res.snapshot.val().restantes;
   return resultado('ok', nombre, r > 0 ? quedan(r) : 'Era su último trago', r > 0 ? 2200 : 3000);
+}
+
+/* ================= BARRA: BUSCAR POR NOMBRE ================= */
+const sinTildes = t => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+function vistaBuscar() {
+  show('v-buscar');
+  seguirConfig();
+  const q = $('#q'), box = $('#bres');
+  const vacio = t => { const p = document.createElement('p'); p.className = 'vacio'; p.textContent = t; box.replaceChildren(p); };
+  const pintar = () => {
+    const txt = sinTildes(q.value).trim();
+    if (!Object.keys(datos).length) return vacio('Cargando invitados…');
+    if (!txt) return vacio('Escribe un apellido, un nombre o un número.');
+    const partes = txt.split(/\s+/);
+    const num = /^\d+$/.test(txt) ? parseInt(txt, 10) : 0;
+    const filas = Object.entries(datos).map(([h, x]) => ({ ...x, h }))
+      .filter(x => (num && x.n === num) || (x.nombre && partes.every(p => sinTildes(x.nombre).includes(p))))
+      .sort((a, b) => (a.nombre || '~').localeCompare(b.nombre || '~', 'es') || a.n - b.n).slice(0, 40);
+    if (!filas.length) return vacio('Sin resultados.');
+    box.replaceChildren(...filas.map(x => {
+      const b = document.createElement('button'); b.className = 'inv-row' + (x.restantes > 0 ? '' : ' agotado');
+      const t = document.createElement('div');
+      const n = document.createElement('b'); n.textContent = x.nombre || 'Invitado N° ' + pad(x.n);
+      const s2 = document.createElement('small'); s2.textContent = `N° ${pad(x.n)} · ` + (x.restantes > 0 ? quedan(x.restantes) : 'Sin tragos');
+      t.append(n, s2);
+      const pts = document.createElement('div'); pts.className = 'puntos';
+      for (let i = 0; i < TRAGOS_POR_PERSONA; i++) { const d = document.createElement('i'); if (i < x.restantes) d.className = 'on'; pts.appendChild(d); }
+      b.append(t, pts);
+      b.onclick = () => elegir(x);
+      return b;
+    }));
+  };
+  async function elegir(x) {
+    if (busy) return;
+    busy = true;
+    try {
+      const ref = db.ref(RUTA + '/' + x.h);
+      const nombre = x.nombre || 'Invitado N° ' + pad(x.n);
+      if (!$('#solo2').checked && x.restantes > 0 && x.nombre) {
+        const ok = await dialogo({ titulo: nombre, texto: `${quedan(x.restantes)}. ¿Descontar un trago?`, okTxt: 'Descontar', noTxt: 'Cancelar' });
+        if (!ok) return;
+      }
+      await atender(ref, x);
+      q.value = ''; pintar(); q.focus();
+    } catch (e) { await resultado('warn', 'Error de conexión', 'Revisa el internet e intenta otra vez.'); }
+    finally { busy = false; }
+  }
+  q.oninput = pintar;
+  db.ref(RUTA).on('value', s => { datos = s.val() || {}; pintar(); });
+  pintar();
 }
 
 /* ================= INVITADO ================= */
@@ -638,7 +718,8 @@ function lista() {
 if (!iniciarFirebase()) show('v-setup');
 else if (params.get('t')) vistaInvitado(params.get('t'));
 else if (location.hash === '#admin') vistaAdmin();
-else vistaBarra();
+else if (location.hash === '#escaner') vistaBarra();
+else vistaBuscar();
 </script>
 </body>
 </html>
