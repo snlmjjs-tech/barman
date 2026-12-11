@@ -58,6 +58,14 @@ h1,h2,p{margin:0}
 .puntos i.on{background:var(--link)}
 .enlace{color:var(--link);font-size:14px;text-decoration:none;text-align:center;padding:2px}
 
+/* Escáner */
+#v-escaner{display:flex;flex-direction:column;height:100dvh;min-height:0;background:var(--obsidian)}
+.visor{position:relative;flex:1;min-height:0;background:#000;overflow:hidden}
+.visor video{width:100%;height:100%;object-fit:cover}
+.marco{position:absolute;left:50%;top:50%;width:64%;aspect-ratio:1;max-width:340px;transform:translate(-50%,-50%);border:2px solid rgba(245,245,247,.9);border-radius:var(--r);box-shadow:0 0 0 100vmax rgba(0,0,0,.55);pointer-events:none}
+#diag{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis;padding:7px 14px;border-radius:980px;background:rgba(66,66,69,.72);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);font-size:12px;letter-spacing:-.12px;color:rgba(255,255,255,.85);pointer-events:none}
+#cam-error{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:32px;line-height:1.47;font-size:17px;color:var(--ash);background:var(--obsidian)}
+
 /* Resultado a pantalla completa */
 .res{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:32px;gap:14px;color:#000}
 .res.ok{background:var(--ok)}.res.no{background:var(--no);color:#fff}.res.warn{background:var(--warn)}
@@ -100,6 +108,17 @@ input[type=text]:focus,input[type=password]:focus,input[type=search]:focus,input
 .fila .ctl button{width:36px;height:36px;border:0;border-radius:50%;background:var(--steel);color:var(--porcelain);font-size:18px;line-height:1;font-weight:500;padding:0}
 .fila .ctl button:hover{background:#444448}
 #a-msg{color:var(--warn);min-height:1.2em;font-size:14px}
+/* Hoja de QR */
+#hoja{display:grid;grid-template-columns:repeat(4,1fr);gap:0}
+.tarjeta{background:#fff;color:#111;padding:10px 6px;text-align:center;border:1px dashed #999;break-inside:avoid;line-height:1.15;display:flex;flex-direction:column;align-items:center;gap:4px}
+.tarjeta svg{width:112px;height:112px;display:block}
+.tarjeta b{font-size:11px;font-weight:700;color:#111;overflow-wrap:anywhere;min-height:2.3em;display:flex;align-items:center}
+.tarjeta small{font-size:10px;color:#555}
+@media print{
+  html,body{background:#fff}
+  .no-print{display:none!important}
+  #v-admin{max-width:none;padding:0;display:block}
+}
 @media (prefers-reduced-motion:no-preference){.res{animation:pop .18s ease-out}}
 @keyframes pop{from{opacity:0;transform:scale(.98)}to{opacity:1;transform:none}}
 
@@ -123,17 +142,36 @@ input[type=text]:focus,input[type=password]:focus,input[type=search]:focus,input
   <div id="bres"></div>
   <footer class="pie">
     <label class="sw"><input type="checkbox" id="solo"> Solo consultar (no descuenta)</label>
+    <a class="enlace" href="#escaner">Escanear QR con la cámara</a>
+  </footer>
+</section>
+
+<!-- Barra: escáner QR -->
+<section class="view" id="v-escaner" hidden>
+  <header class="top">
+    <h1>Escáner</h1>
+    <div class="cnt"><span id="cnt-e">0</span> entregados</div>
+  </header>
+  <div class="visor">
+    <video id="video" playsinline muted></video>
+    <div class="marco"></div>
+    <p id="diag">Iniciando cámara…</p>
+    <p id="cam-error" hidden>No se pudo abrir la cámara. Permite el acceso a la cámara en el navegador y recarga la página.</p>
+  </div>
+  <footer class="pie">
+    <label class="sw"><input type="checkbox" id="solo-e"> Solo consultar (no descuenta)</label>
+    <a class="enlace" href="#">Buscar por nombre</a>
   </footer>
 </section>
 
 <!-- Admin -->
 <section class="view" id="v-admin" hidden>
-  <header class="hero">
+  <header class="hero no-print">
     <p class="eyebrow">Barman</p>
     <h1>Control<br><span>de tragos.</span></h1>
   </header>
 
-  <div class="card">
+  <div class="card no-print">
     <h2>Resumen</h2>
     <div class="stats">
       <div class="stat"><b id="r-ent">0</b><span>tragos entregados</span></div>
@@ -143,7 +181,7 @@ input[type=text]:focus,input[type=password]:focus,input[type=search]:focus,input
     </div>
   </div>
 
-  <div class="card">
+  <div class="card no-print">
     <h2>Lista de invitados</h2>
     <p>Cada invitado tiene <b id="a-tragos">5</b> tragos. Cargar la lista reemplaza todo lo que haya y deja a todos con sus tragos completos.</p>
     <div class="row">
@@ -154,7 +192,18 @@ input[type=text]:focus,input[type=password]:focus,input[type=search]:focus,input
     <p id="a-msg"></p>
   </div>
 
-  <div class="card">
+  <div class="card no-print">
+    <h2>QR de los invitados</h2>
+    <p>Cada QR abre la barra con el invitado listo para descontar, así que sirve con el escáner de esta página o con la cámara de cualquier celular. Va con el nombre y el número.</p>
+    <div class="row">
+      <button class="btn" id="btn-hoja">Generar hoja de QR</button>
+      <button class="btn sec" id="btn-print" hidden>Imprimir</button>
+    </div>
+    <p id="hoja-msg"></p>
+  </div>
+  <div id="hoja"></div>
+
+  <div class="card no-print">
     <h2>Invitados</h2>
     <input type="search" id="buscar" placeholder="Buscar por nombre o por número" autocomplete="off">
     <div id="lista"></div>
@@ -183,6 +232,8 @@ input[type=text]:focus,input[type=password]:focus,input[type=search]:focus,input
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="qrcode.js"></script>
+<script src="zbar.js"></script>
 <script src="invitados.js"></script>
 <script>
 /* ===================== CONFIG ===================== */
@@ -202,6 +253,8 @@ const $ = s => document.querySelector(s);
 const show = id => document.querySelectorAll('.view').forEach(v => v.hidden = v.id !== id);
 const pad = n => String(n).padStart(3, '0');
 const sinTildes = t => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const enlaceDe = id => location.origin + location.pathname + '?q=' + id;
+const idDeTexto = t => (String(t).match(/[?&]q=(\d{3})\b/) || String(t).trim().match(/^(\d{3})$/) || [])[1] || null;
 const quedan = n => n === 1 ? 'Queda 1 trago' : `Quedan ${n} tragos`;
 let db = null, datos = {}, busy = false;
 
@@ -252,7 +305,7 @@ function vistaBarra() {
   const q = $('#q'), box = $('#bres');
   const vacio = t => { const p = document.createElement('p'); p.className = 'vacio'; p.textContent = t; box.replaceChildren(p); };
   const pintar = () => {
-    $('#cnt').textContent = entregadosTotal();
+    $('#cnt').textContent = $('#cnt-e').textContent = entregadosTotal();
     const txt = sinTildes(q.value).trim();
     if (!Object.keys(datos).length) return vacio('Cargando invitados…');
     if (!txt) return vacio('Escribe un apellido, un nombre o un número.');
@@ -293,10 +346,76 @@ function vistaBarra() {
   db.ref(RUTA).on('value', s => { datos = s.val() || {}; pintar(); });
   pintar();
   asegurarLista().then(ok => { if (!ok && !Object.keys(datos).length) vacio('No se pudo cargar la lista. Revisa las reglas de Firebase y el internet.'); });
+  // QR abierto con la cámara del celular: la barra se abre con ese invitado listo para confirmar
+  const id = idDeTexto(location.search);
+  if (id) {
+    history.replaceState(null, '', location.pathname + location.hash);
+    const esperar = setInterval(() => {
+      if (!datos[id]) return;
+      clearInterval(esperar);
+      elegir({ ...datos[id], id });
+    }, 150);
+    setTimeout(() => clearInterval(esperar), 15000);
+  }
+}
+
+/* ================= ESCÁNER QR ================= */
+async function vistaEscaner() {
+  show('v-escaner');
+  db.ref(RUTA).on('value', s => { datos = s.val() || {}; $('#cnt-e').textContent = entregadosTotal(); });
+  asegurarLista();
+  const video = $('#video'), diag = $('#diag');
+  const canvas = document.createElement('canvas');
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+    video.srcObject = stream;
+    try { await stream.getVideoTracks()[0].applyConstraints({ advanced: [{ focusMode: 'continuous' }] }); } catch (e) {}
+    await video.play();
+    diag.textContent = 'Cámara lista. Apunta al QR.';
+  } catch (e) { $('#cam-error').hidden = false; return; }
+  const nativo = 'BarcodeDetector' in window ? new BarcodeDetector({ formats: ['qr_code'] }) : null;
+  let ocupado = false, ultimo = { t: '', at: 0 };
+  async function alLeer(texto) {
+    const id = idDeTexto(texto);
+    if (!id) { diag.textContent = 'Ese QR no es de la fiesta.'; return; }
+    if (texto === ultimo.t && Date.now() - ultimo.at < 3000) return;
+    ultimo = { t: texto, at: Date.now() };
+    const x = datos[id];
+    if (!x) { diag.textContent = 'Invitado no encontrado.'; return; }
+    ocupado = true;
+    try { await descontar({ ...x, id }); }
+    catch (e) { await resultado('warn', 'Error de conexión', 'Revisa el internet e intenta otra vez.'); }
+    ocupado = false; ultimo.at = Date.now();
+    diag.textContent = 'Cámara lista. Apunta al QR.';
+  }
+  const ciclo = async () => {
+    try {
+      if (!ocupado && video.readyState === 4 && video.videoWidth) {
+        let dato = null;
+        if (nativo) {
+          const r = await nativo.detect(video);
+          if (r.length) dato = r[0].rawValue;
+        } else {
+          // solo la zona central (donde está el cuadro): menos pixeles, lectura más rápida
+          const lado = Math.round(Math.min(video.videoWidth, video.videoHeight) * 0.85);
+          const sx = Math.round((video.videoWidth - lado) / 2), sy = Math.round((video.videoHeight - lado) / 2);
+          const w = Math.min(lado, 540);
+          canvas.width = w; canvas.height = w;
+          ctx.drawImage(video, sx, sy, lado, lado, 0, 0, w, w);
+          const r = await zbarWasm.scanImageData(ctx.getImageData(0, 0, w, w));
+          if (r.length) dato = r[0].decode();
+        }
+        if (dato) { diag.textContent = 'QR leído, consultando…'; await alLeer(dato); }
+      }
+    } catch (e) { diag.textContent = 'Error del lector: ' + e.message; }
+    requestAnimationFrame(ciclo);
+  };
+  ciclo();
 }
 
 async function descontar(x) {
-  if ($('#solo').checked) {
+  if ($('#solo').checked || $('#solo-e').checked) {
     return x.restantes > 0
       ? resultado('ok', x.nombre, quedan(x.restantes), 3000)
       : resultado('no', x.nombre, 'No quedan tragos disponibles', 3000);
@@ -332,9 +451,28 @@ function vistaAdmin() {
   $('#btn-import').onclick = () => $('#file-import').click();
   $('#file-import').onchange = importar;
   $('#btn-reset').onclick = reiniciar;
+  $('#btn-hoja').onclick = hoja;
+  $('#btn-print').onclick = () => window.print();
   $('#buscar').oninput = lista;
   db.ref(RUTA).on('value', s => { datos = s.val() || {}; resumen(); lista(); });
   asegurarLista().then(ok => { if (!ok) msg('No se pudo cargar la lista. Revisa las reglas de Firebase y el internet.'); });
+}
+
+function hoja() {
+  const g = $('#hoja'); g.replaceChildren();
+  const todos = Object.entries(datos).map(([id, x]) => ({ ...x, id })).sort((a, b) => a.n - b.n);
+  if (!todos.length) { $('#hoja-msg').textContent = 'Primero espera a que cargue la lista de invitados.'; return; }
+  todos.forEach(x => {
+    const c = document.createElement('div'); c.className = 'tarjeta';
+    const q = qrcode(0, 'M'); q.addData(enlaceDe(x.id)); q.make();
+    const sv = document.createElement('div'); sv.innerHTML = q.createSvgTag({ cellSize: 3, margin: 1, scalable: true });
+    const nom = document.createElement('b'); nom.textContent = x.nombre;
+    const num = document.createElement('small'); num.textContent = 'N° ' + pad(x.n);
+    c.append(sv.firstChild, nom, num); g.appendChild(c);
+  });
+  $('#btn-print').hidden = false;
+  $('#hoja-msg').textContent = `Hoja lista abajo: ${todos.length} QR. Con Imprimir puedes elegir "Guardar como PDF".`;
+  g.scrollIntoView({ behavior: 'smooth' });
 }
 
 // Archivo con columnas: número ; nombre ; establecimiento (separadas por ; tabulador o coma)
@@ -408,7 +546,9 @@ if (!CONFIG.apiKey || !CONFIG.databaseURL) show('v-setup');
 else {
   firebase.initializeApp(CONFIG);
   db = firebase.database();
-  if (location.hash === '#admin') vistaAdmin(); else vistaBarra();
+  if (location.hash === '#admin') vistaAdmin();
+  else if (location.hash === '#escaner') vistaEscaner();
+  else vistaBarra();
 }
 </script>
 </body>
