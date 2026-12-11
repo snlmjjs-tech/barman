@@ -183,11 +183,16 @@ input[type=text]:focus,input[type=password]:focus,input[type=search]:focus,input
       <button class="btn sec" id="btn-cfg">Guardar</button>
       <button class="btn peligro" id="btn-reset">Reiniciar todo</button>
     </div>
-    <p>Reiniciar deja a todos con los tragos indicados y borra los nombres. Úsalo después de las pruebas.</p>
+    <p>Reiniciar deja a todos con los tragos indicados y conserva los nombres. Úsalo después de las pruebas.</p>
   </div>
 
   <div class="card no-print">
     <h2>Invitados</h2>
+    <div class="row">
+      <button class="btn sec" id="btn-import">Importar lista (CSV)</button>
+      <input type="file" id="file-import" accept=".csv,.txt,text/csv,text/plain" hidden>
+    </div>
+    <p>Archivo con columnas número y nombre (separadas por ; o tabulador). Asigna cada nombre al QR con ese número.</p>
     <input type="search" id="buscar" placeholder="Buscar por nombre o por número" autocomplete="off">
     <div id="lista"></div>
   </div>
@@ -469,6 +474,8 @@ function vistaAdmin() {
   $('#btn-hoja').onclick = hoja;
   $('#btn-csv').onclick = csv;
   $('#btn-limpiar').onclick = limpiar;
+  $('#btn-import').onclick = () => $('#file-import').click();
+  $('#file-import').onchange = importar;
   $('#btn-print').onclick = () => window.print();
   $('#buscar').oninput = lista;
   db.ref(RUTA).on('value', s => { datos = s.val() || {}; resumen(); lista(); });
@@ -488,6 +495,28 @@ async function crear() {
     else { await db.ref(RUTA).update(nuevos); msg(`Listo: ${n} registros creados.`); }
   } catch (e) { msg('No se pudo crear. Revisa las reglas de Firebase y el internet.'); }
   $('#btn-crear').disabled = false;
+}
+
+// Asigna nombres a los QR según un archivo con columnas: número y nombre.
+async function importar() {
+  const f = $('#file-import').files[0]; $('#file-import').value = '';
+  if (!f) return;
+  const lista = new Map();
+  (await f.text()).replace(/^\uFEFF/, '').split(/\r?\n/).forEach(l => {
+    const c = l.split(/[;\t]/).length > 1 ? l.split(/[;\t]/) : l.split(',');
+    const n = /^\s*\d+\s*$/.test(c[0] || '') ? parseInt(c[0], 10) : 0;
+    const nombre = (c[1] || '').trim().replace(/^"|"$/g, '').slice(0, 40);
+    if (n && nombre) lista.set(n, nombre);
+  });
+  if (!lista.size) { msg('No encontré filas con número y nombre en ese archivo.'); return; }
+  const hashDe = new Map(Object.entries(datos).map(([h, x]) => [x.n, h]));
+  const u = {}; let sinQR = 0;
+  lista.forEach((nombre, n) => { const h = hashDe.get(n); if (h) u[RUTA + '/' + h + '/nombre'] = nombre; else sinQR++; });
+  const k = Object.keys(u).length;
+  if (!k) { msg('Ningún número del archivo tiene registro. Primero pulsa "Crear registros".'); return; }
+  const ok = await dialogo({ titulo: '¿Asignar nombres?', texto: `Se asignarán ${k} nombres${sinQR ? ` (${sinQR} filas sin registro se omiten)` : ''}. Reemplaza los nombres que ya existan en esos números.`, okTxt: 'Continuar', noTxt: 'Cancelar' });
+  if (!ok) { msg(''); return; }
+  if (await escribirAdmin(u)) msg(`Listo: ${k} nombres asignados.`);
 }
 
 // Borra los registros que no pertenecen a esta clave maestra (por ejemplo, de pruebas anteriores).
@@ -563,10 +592,10 @@ async function guardarCfg() {
 async function reiniciar() {
   const n = Object.keys(datos).length;
   if (!n) { msg('No hay registros para reiniciar.'); return; }
-  const ok = await dialogo({ titulo: '¿Reiniciar todo?', texto: `Los ${n} invitados quedarán con ${TRAGOS_POR_PERSONA} tragos y sin nombre. No se puede deshacer.`, okTxt: 'Continuar', noTxt: 'Cancelar' });
+  const ok = await dialogo({ titulo: '¿Reiniciar todo?', texto: `Los ${n} invitados quedarán con ${TRAGOS_POR_PERSONA} tragos. Los nombres se conservan. No se puede deshacer.`, okTxt: 'Continuar', noTxt: 'Cancelar' });
   if (!ok) return;
   const u = {};
-  Object.keys(datos).forEach(h => { u[RUTA + '/' + h + '/restantes'] = TRAGOS_POR_PERSONA; u[RUTA + '/' + h + '/nombre'] = null; u[RUTA + '/' + h + '/ultimo'] = null; });
+  Object.keys(datos).forEach(h => { u[RUTA + '/' + h + '/restantes'] = TRAGOS_POR_PERSONA; u[RUTA + '/' + h + '/ultimo'] = null; });
   if (await escribirAdmin(u)) msg(`Listo: ${n} invitados reiniciados con ${TRAGOS_POR_PERSONA} tragos.`);
 }
 
