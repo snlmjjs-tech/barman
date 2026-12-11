@@ -182,11 +182,9 @@ input[type=text]:focus,input[type=password]:focus,input[type=search]:focus,input
   </div>
 
   <div class="card no-print">
-    <h2>Lista de invitados</h2>
-    <p>Cada invitado tiene <b id="a-tragos">5</b> tragos. Cargar la lista reemplaza todo lo que haya y deja a todos con sus tragos completos.</p>
+    <h2>Tragos</h2>
+    <p>Cada invitado tiene <b id="a-tragos">5</b> tragos. Reiniciar deja a todos otra vez con sus tragos completos.</p>
     <div class="row">
-      <button class="btn" id="btn-import">Cargar lista (CSV)</button>
-      <input type="file" id="file-import" accept=".csv,.txt,text/csv,text/plain" hidden>
       <button class="btn peligro" id="btn-reset">Reiniciar tragos</button>
     </div>
     <p id="a-msg"></p>
@@ -448,8 +446,6 @@ const msg = t => $('#a-msg').textContent = t;
 function vistaAdmin() {
   show('v-admin');
   $('#a-tragos').textContent = TRAGOS;
-  $('#btn-import').onclick = () => $('#file-import').click();
-  $('#file-import').onchange = importar;
   $('#btn-reset').onclick = reiniciar;
   $('#btn-hoja').onclick = hoja;
   $('#btn-print').onclick = () => window.print();
@@ -473,27 +469,6 @@ function hoja() {
   $('#btn-print').hidden = false;
   $('#hoja-msg').textContent = `Hoja lista abajo: ${todos.length} QR. Con Imprimir puedes elegir "Guardar como PDF".`;
   g.scrollIntoView({ behavior: 'smooth' });
-}
-
-// Archivo con columnas: número ; nombre ; establecimiento (separadas por ; tabulador o coma)
-async function importar() {
-  const f = $('#file-import').files[0]; $('#file-import').value = '';
-  if (!f) return;
-  const nuevos = {};
-  (await f.text()).replace(/^\uFEFF/, '').split(/\r?\n/).forEach(l => {
-    const c = /[;\t]/.test(l) ? l.split(/[;\t]/) : l.split(',');
-    if (!/^\s*\d+\s*$/.test(c[0] || '')) return;
-    const n = parseInt(c[0], 10), nombre = (c[1] || '').trim().replace(/^"|"$/g, '');
-    if (!n || !nombre) return;
-    const est = (c[2] || '').trim().replace(/^"|"$/g, '');
-    nuevos[pad(n)] = { n, nombre: nombre.slice(0, 60), restantes: TRAGOS, ...(est ? { est: est.slice(0, 60) } : {}) };
-  });
-  const k = Object.keys(nuevos).length;
-  if (!k) { msg('No encontré filas con número y nombre en ese archivo.'); return; }
-  const ok = await dialogo({ titulo: '¿Cargar la lista?', texto: `Se cargarán ${k} invitados con ${TRAGOS} tragos cada uno. Esto reemplaza todo lo que haya ahora.`, okTxt: 'Cargar', noTxt: 'Cancelar' });
-  if (!ok) { msg(''); return; }
-  try { await db.ref(RUTA).set(nuevos); msg(`Listo: ${k} invitados cargados.`); }
-  catch (e) { msg('No se pudo cargar. Revisa las reglas de Firebase y el internet.'); }
 }
 
 async function reiniciar() {
